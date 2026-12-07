@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique
+  name               String
+  passwordHash       String
+  generationsToday   Int       @default(0)
+  generationsResetAt DateTime  @default(now())
+  createdAt          DateTime  @default(now())
+  projects           Project[]
+}
+
+model Project {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  sourceType  String // "paste" | "github"
+  repoUrl     String?
+  language    String?
+  detailLevel String       @default("standard") // "brief" | "standard" | "comprehensive"
+  audience    String       @default("experienced") // "beginner" | "experienced"
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  files       SourceFile[]
+  documents   Document[]
+
+  @@index([userId])
+}
+
+model SourceFile {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  content   String
+  sizeBytes Int
+
+  @@index([projectId])
+}
+
+model Document {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String // "readme" | "api_reference" | "setup_guide" | "architecture"
+  content   String
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, type])
+}
