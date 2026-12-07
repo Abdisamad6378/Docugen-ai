@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Design tokens from the Figma design (design/reference/). */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-bg: #0a0a0b;
+  --color-surface: #111113;
+  --color-panel: #141416;
+  --color-card: #1c1c1f;
+  --color-line: #2a2a2e;
+  --color-line-strong: #303034;
+  --color-ink: #ededf0;
+  --color-brand: #7c5cff;
+  --color-brand-hover: #6a4beb;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg font-sans text-sm text-ink antialiased;
+}
+
+::selection {
+  background: rgb(124 92 255 / 0.3);
+}
+
+/* Blinking cursor shown at the end of streaming text. */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.stream-cursor > :last-child::after,
+.stream-cursor:empty::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--color-brand);
+  animation: blink 1s steps(1) infinite;
+}
