@@ -2,6 +2,8 @@
 
 **AI-powered documentation for your code.** Paste a file or point DocuGen at a public GitHub repository, and it writes a README, an API reference, a setup guide and an architecture overview using Claude. You watch each document stream in live, then preview it, edit it, ask the AI to rewrite any single section, and download the result as Markdown.
 
+> **New to DocuGen?** The [User Manual](MANUAL.md) walks through every feature step by step.
+>
 > Capstone project, December 2026. See [PLANNING.md](PLANNING.md) for the original plan and [design/](design/) for the Figma design work.
 
 ---
