@@ -12,12 +12,12 @@ function loadMermaid() {
       themeVariables: {
         darkMode: true,
         background: '#0e0e10',
-        primaryColor: '#292035',
-        primaryBorderColor: '#705397',
-        primaryTextColor: '#ddd6fe',
+        primaryColor: '#191c14',
+        primaryBorderColor: '#6f7f4a',
+        primaryTextColor: '#e4e4e7',
         secondaryColor: '#202024',
         tertiaryColor: '#202024',
-        lineColor: '#a78bfa',
+        lineColor: '#a9bf74',
         textColor: '#e4e4e7',
         mainBkg: '#202024',
         nodeBorder: '#414149',
@@ -54,7 +54,7 @@ export default function Mermaid({ code, fallback }) {
 
   if (failed) return fallback;
   return (
-    <figure className="my-5 overflow-x-auto rounded-lg border border-line-strong bg-[radial-gradient(ellipse_at_center,#7c5cff0d,transparent)] p-5">
+    <figure className="my-5 overflow-x-auto border-y border-line bg-surface p-5">
       {svg ? (
         <div className="mx-auto flex justify-center [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} />
       ) : (

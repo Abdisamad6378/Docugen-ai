@@ -100,7 +100,7 @@ function GithubPanel({ repo, setRepo, selected, setSelected }) {
               <span className="text-zinc-600">@ {repo.branch}</span>
             </span>
             <span className="flex gap-3">
-              <button type="button" className="text-violet-300 hover:text-violet-200" onClick={() => setSelected(new Set(repo.files.filter((f) => f.selected).map((f) => f.path)))}>
+              <button type="button" className="text-brand-ink hover:text-brand" onClick={() => setSelected(new Set(repo.files.filter((f) => f.selected).map((f) => f.path)))}>
                 Reset selection
               </button>
               <button type="button" className="text-zinc-400 hover:text-zinc-200" onClick={() => setSelected(new Set())}>
@@ -117,7 +117,7 @@ function GithubPanel({ repo, setRepo, selected, setSelected }) {
                     <span
                       className={cx(
                         'flex size-4 shrink-0 items-center justify-center rounded border',
-                        checked ? 'border-brand bg-brand text-white' : 'border-[#45454c]',
+                        checked ? 'border-brand bg-brand text-on-brand' : 'border-[#45454c]',
                       )}
                     >
                       {checked && <Check className="size-3" strokeWidth={3} />}
@@ -304,7 +304,7 @@ export default function NewProject() {
             </div>
           </section>
 
-          <aside className="rounded-xl border border-line bg-panel p-5 lg:sticky lg:top-6">
+          <aside className="border-t border-line pt-5 lg:sticky lg:top-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
             <h2 className="font-semibold">Generation options</h2>
 
             <div className="mt-5">
@@ -319,8 +319,8 @@ export default function NewProject() {
                       aria-pressed={active}
                       onClick={() => toggleDocType(type.id)}
                       className={cx(
-                        'flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
-                        active ? 'border-[#4b3869] bg-[#292035] text-violet-200' : 'border-line-strong text-zinc-400 hover:text-zinc-200',
+                        'flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                        active ? 'border-brand-line bg-brand-soft text-brand-ink' : 'border-line-strong text-zinc-400 hover:text-zinc-200',
                       )}
                     >
                       {active && <Check className="size-3.5" aria-hidden />}

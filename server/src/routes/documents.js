@@ -37,7 +37,7 @@ router.put('/:id', async (req, res) => {
 router.post('/:id/revise', async (req, res) => {
   const heading = String(req.body.heading || '').trim();
   const instruction = String(req.body.instruction || '').trim();
-  if (!heading) throw badRequest('Missing section heading.');
+  if (!heading || heading.length > 200) throw badRequest('Missing section heading.');
   if (!instruction) throw badRequest('Tell the AI how to change this section.');
   if (instruction.length > 1000) throw badRequest('Keep the instruction under 1,000 characters.');
 

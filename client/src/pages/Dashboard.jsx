@@ -5,7 +5,7 @@ import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { timeAgo } from '../lib/constants.js';
 import AppHeader, { UsageMeter } from '../components/AppHeader.jsx';
-import { Badge, Button, EmptyState, Input, Spinner, Github } from '../components/ui.jsx';
+import { Button, EmptyState, Input, Spinner, Github } from '../components/ui.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 function ProjectMenu({ onDelete }) {
@@ -31,7 +31,7 @@ function ProjectMenu({ onDelete }) {
         <MoreHorizontal className="size-4" />
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-40 rounded-lg border border-line-strong bg-card p-1 shadow-xl shadow-black/50">
+        <div className="absolute right-0 top-9 z-20 w-40 rounded-lg border border-line-strong bg-card p-1">
           <button
             onClick={(e) => {
               e.preventDefault();
@@ -48,36 +48,35 @@ function ProjectMenu({ onDelete }) {
   );
 }
 
-function ProjectCard({ project, onDelete }) {
+function ProjectRow({ project, onDelete }) {
   const docCount = project.documents.length;
   return (
-    <Link
-      to={`/projects/${project.id}`}
-      className="group flex flex-col rounded-xl border border-line bg-panel p-5 transition-colors hover:border-[#4b3869] hover:bg-[#17161a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-    >
-      <div className="flex items-start justify-between gap-3">
+    <li>
+      <Link
+        to={`/projects/${project.id}`}
+        className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 pl-4 pr-2 transition-colors hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand md:grid-cols-[minmax(0,1fr)_7rem_6rem_8rem_auto]"
+      >
+        <span className="absolute inset-y-3 left-0 w-0.5 bg-brand opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-card text-zinc-300">
+          <span className="shrink-0 text-zinc-500 group-hover:text-brand">
             {project.sourceType === 'github' ? <Github className="size-4" aria-hidden /> : <ClipboardPaste className="size-4" aria-hidden />}
           </span>
           <h3 className="truncate font-mono text-sm font-medium text-zinc-100">{project.name}</h3>
+          {project.language && <span className="hidden shrink-0 font-mono text-xs text-zinc-500 sm:inline">{project.language}</span>}
         </div>
-        <ProjectMenu onDelete={onDelete} />
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Badge tone={project.sourceType === 'github' ? 'violet' : 'neutral'}>{project.sourceType === 'github' ? 'GitHub' : 'Pasted'}</Badge>
-        {project.language && <Badge mono>{project.language}</Badge>}
-      </div>
-      <div className="mt-auto flex items-center justify-between pt-5 text-xs text-zinc-500">
-        <span className="flex items-center gap-1.5">
+        <span className="col-start-1 row-start-2 flex items-center gap-1.5 pl-7 text-xs text-zinc-500 md:col-start-auto md:row-start-auto md:pl-0">
           <FileText className="size-3.5" aria-hidden />
           {docCount === 0 ? 'No docs yet' : `${docCount} doc${docCount > 1 ? 's' : ''}`}
-          <span className="text-zinc-700">·</span>
+        </span>
+        <span className="hidden text-xs text-zinc-500 md:block">
           {project._count.files} file{project._count.files === 1 ? '' : 's'}
         </span>
-        <span>Updated {timeAgo(project.updatedAt)}</span>
-      </div>
-    </Link>
+        <span className="hidden text-xs text-zinc-500 md:block">{timeAgo(project.updatedAt)}</span>
+        <div className="row-span-2 md:row-span-1">
+          <ProjectMenu onDelete={onDelete} />
+        </div>
+      </Link>
+    </li>
   );
 }
 
@@ -101,7 +100,7 @@ export default function Dashboard() {
       setProjects((list) => list.filter((p) => p.id !== project.id));
       toast(`Deleted ${project.name}`);
     } catch (err) {
-      toast(err.message, 'error');
+      toast(err, 'error', { title: `Couldn't delete ${project.name}` });
     }
   }
 
@@ -155,10 +154,18 @@ export default function Dashboard() {
             <p className="py-16 text-center text-sm text-zinc-500">No projects match “{query}”.</p>
           )}
           {filtered.length > 0 && (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((project) => (
-                <ProjectCard key={project.id} project={project} onDelete={() => deleteProject(project)} />
-              ))}
+            <div>
+              <div className="hidden grid-cols-[minmax(0,1fr)_7rem_6rem_8rem_2rem] gap-x-6 border-b border-line-strong pb-2 pl-4 pr-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500 md:grid">
+                <span>Project</span>
+                <span>Docs</span>
+                <span>Files</span>
+                <span>Updated</span>
+              </div>
+              <ul className="divide-y divide-line">
+                {filtered.map((project) => (
+                  <ProjectRow key={project.id} project={project} onDelete={() => deleteProject(project)} />
+                ))}
+              </ul>
             </div>
           )}
         </div>

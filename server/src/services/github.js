@@ -41,8 +41,12 @@ export function parseRepoUrl(input) {
   const match =
     value.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/.*)?$/i) ||
     value.match(/^([\w.-]+)\/([\w.-]+)$/);
-  if (!match) throw badRequest('Enter a GitHub URL like https://github.com/owner/repo');
-  return { owner: match[1], repo: match[2] };
+  const invalid = () => badRequest('Enter a GitHub URL like https://github.com/owner/repo', { field: 'repoUrl' });
+  if (!match || value.length > 300) throw invalid();
+  const [, owner, repo] = match;
+  // Block "." and ".." so the API path can't be redirected elsewhere on api.github.com.
+  if ([owner, repo].some((part) => /^\.+$/.test(part))) throw invalid();
+  return { owner, repo };
 }
 
 async function gh(path) {

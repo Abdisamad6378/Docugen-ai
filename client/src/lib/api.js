@@ -8,11 +8,39 @@ export const tokenStore = {
 };
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, { code, field, requestId, retryAfter } = {}) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.field = field;
+    this.requestId = requestId;
+    this.retryAfter = retryAfter;
   }
 }
+
+/** A short headline for an error, in the style of "Something went wrong" banners. */
+export function errorTitle(error) {
+  const status = error?.status;
+  if (status === 0) return navigator.onLine === false ? "You're offline" : "Can't connect";
+  if (error?.code === 'account_locked') return 'Account temporarily locked';
+  if (status === 401) return 'Signed out';
+  if (status === 403) return 'Not allowed';
+  if (status === 404) return 'Not found';
+  if (status === 409) return 'Already in use';
+  if (status === 413) return 'Too large';
+  if (status === 429) return 'Slow down';
+  if (status >= 500) return 'Something went wrong';
+  return "That didn't work";
+}
+
+const networkError = () =>
+  new ApiError(
+    navigator.onLine === false
+      ? 'Check your internet connection, then try again.'
+      : "We couldn't reach DocuGen. Check your connection and try again.",
+    0,
+    { code: 'network_error' },
+  );
 
 function headers(json = true) {
   const h = {};
@@ -22,19 +50,27 @@ function headers(json = true) {
   return h;
 }
 
-async function handleError(res) {
-  let message = `Request failed (${res.status}).`;
+async function handleError(res, { authRequest = false } = {}) {
+  let data = {};
   try {
-    const data = await res.json();
-    if (data.error) message = data.error;
+    data = await res.json();
   } catch {
-    /* not JSON */
+    /* not JSON, e.g. a gateway error page */
   }
-  if (res.status === 401) {
+  const message =
+    data.error ||
+    (res.status >= 500 ? 'Something went wrong on our end. Please try again in a moment.' : `The request failed (error ${res.status}).`);
+  // A 401 on login means wrong credentials, not an expired session.
+  if (res.status === 401 && !authRequest) {
     tokenStore.clear();
     window.dispatchEvent(new Event('docugen:unauthorized'));
   }
-  throw new ApiError(message, res.status);
+  throw new ApiError(message, res.status, {
+    code: data.code,
+    field: data.field,
+    retryAfter: data.retryAfter,
+    requestId: data.requestId || res.headers.get('X-Request-Id') || undefined,
+  });
 }
 
 export async function api(path, { method = 'GET', body, signal } = {}) {
@@ -48,9 +84,9 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
+    throw networkError();
   }
-  if (!res.ok) await handleError(res);
+  if (!res.ok) await handleError(res, { authRequest: path.startsWith('/auth/login') || path.startsWith('/auth/signup') });
   if (res.status === 204) return null;
   return res.json();
 }
@@ -70,7 +106,7 @@ export async function streamGenerate(projectId, body, { onDelta, signal } = {}) 
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
-    throw new ApiError("Can't reach the server. Check your connection and try again.", 0);
+    throw networkError();
   }
   if (!res.ok) await handleError(res);
 
@@ -100,7 +136,7 @@ export async function streamGenerate(projectId, body, { onDelta, signal } = {}) 
 
       if (event === 'delta') onDelta?.(payload.text);
       else if (event === 'done') document = payload.document;
-      else if (event === 'error') throw new ApiError(payload.message, payload.status);
+      else if (event === 'error') throw new ApiError(payload.message, payload.status, { code: payload.code });
     }
   }
 

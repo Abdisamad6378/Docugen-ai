@@ -8,10 +8,11 @@ import { api, streamGenerate } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { AUDIENCES, DETAIL_LEVELS, DOC_TYPES, docType, formatKB } from '../lib/constants.js';
 import Markdown from '../components/Markdown.jsx';
+import { ErrorPage } from '../components/ErrorPage.jsx';
 import { Badge, Button, ErrorText, Segmented, Spinner, cx, Github } from '../components/ui.jsx';
 import { useToast } from '../components/Toast.jsx';
 
-const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400';
+const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 const AUTOSAVE_MS = 1000;
 
 const VIEWS = [
@@ -72,10 +73,10 @@ function FileTree({ files }) {
 }
 
 function DocStatus({ status, exists, active }) {
-  if (status === 'generating') return <Spinner className="size-3.5 text-violet-300" />;
+  if (status === 'generating') return <Spinner className="size-3.5 text-brand-ink" />;
   if (status === 'queued') return <span className="text-[11px] text-zinc-500">queued</span>;
   if (status === 'error') return <AlertCircle className="size-3.5 text-red-400" aria-label="Failed" />;
-  if (exists) return <span className={cx('size-1.5 rounded-full', active ? 'bg-violet-400' : 'bg-emerald-400')} aria-label="Ready" />;
+  if (exists) return <span className={cx('size-1.5 rounded-full', active ? 'bg-brand' : 'bg-emerald-400')} aria-label="Ready" />;
   return <Plus className="size-3.5 text-zinc-600" aria-label="Not generated yet" />;
 }
 
@@ -110,7 +111,7 @@ function ReviseDialog({ heading, onClose, onSubmit }) {
       <form
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl border border-line-strong bg-panel p-5 shadow-2xl shadow-black/60"
+        className="w-full max-w-md rounded-xl border border-line-strong bg-panel p-5"
         role="dialog"
         aria-modal="true"
         aria-labelledby="revise-title"
@@ -118,10 +119,10 @@ function ReviseDialog({ heading, onClose, onSubmit }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="revise-title" className="flex items-center gap-2 font-semibold">
-              <Sparkles className="size-4 text-violet-300" aria-hidden /> Revise section
+              <Sparkles className="size-4 text-brand-ink" aria-hidden /> Revise section
             </h2>
             <p className="mt-1 text-xs text-zinc-400">
-              <span className="font-mono text-violet-200">## {heading}</span>
+              <span className="font-mono text-brand-ink">## {heading}</span>
             </p>
           </div>
           <button type="button" onClick={onClose} disabled={busy} className="text-zinc-500 hover:text-zinc-200" aria-label="Close">
@@ -164,7 +165,7 @@ function ReviseDialog({ heading, onClose, onSubmit }) {
 function GeneratingPlaceholder() {
   return (
     <div>
-      <p className="flex items-center gap-2 text-sm text-violet-200">
+      <p className="flex items-center gap-2 text-sm text-brand-ink">
         <Spinner className="size-4" /> Reading your code…
       </p>
       <p className="mt-1 text-xs text-zinc-500">Usually takes 10–30 seconds.</p>
@@ -185,7 +186,7 @@ export default function ProjectView() {
   const toast = useToast();
 
   const [project, setProject] = useState(null);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState(null);
   const [docs, setDocs] = useState({});
   const [activeType, setActiveType] = useState('readme');
   const [view, setView] = useState('preview');
@@ -239,7 +240,7 @@ export default function ProjectView() {
         } catch (err) {
           if (err.name === 'AbortError') return;
           setStatus((s) => ({ ...s, [type]: 'error' }));
-          toast(`${docType(type).label}: ${err.message}`, 'error');
+          toast(err, 'error', { title: `${docType(type).label} generation failed` });
           if (err.status === 429 || err.status === 401) {
             // Out of generations (or logged out): don't try the rest of the queue.
             setStatus((s) => Object.fromEntries(Object.entries(s).filter(([, v]) => v !== 'queued')));
@@ -276,7 +277,7 @@ export default function ProjectView() {
           runQueue(project.id, requested);
         }
       })
-      .catch((err) => !cancelled && setLoadError(err.message));
+      .catch((err) => !cancelled && setLoadError(err));
     return () => {
       cancelled = true;
     };
@@ -321,7 +322,7 @@ export default function ProjectView() {
       setSaveState(pendingSave.current ? 'unsaved' : 'saved');
     } catch (err) {
       setSaveState('error');
-      toast(`Couldn't save: ${err.message}`, 'error');
+      toast(err, 'error', { title: 'Your changes weren\'t saved' });
     }
   }, [toast]);
 
@@ -376,12 +377,15 @@ export default function ProjectView() {
   // ---- Render ---------------------------------------------------------------
 
   if (loadError) {
+    const status = loadError.status ?? 500;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
-        <AlertCircle className="size-8 text-red-400" aria-hidden />
-        <p className="text-zinc-300">{loadError}</p>
-        <Button to="/dashboard">Back to dashboard</Button>
-      </div>
+      <ErrorPage
+        status={status}
+        title={status === 404 ? "We can't find that project" : undefined}
+        text={status === 404 ? 'It may have been deleted, or it belongs to a different account.' : undefined}
+        requestId={loadError.requestId}
+        onRetry={status === 404 ? undefined : () => window.location.reload()}
+      />
     );
   }
   if (!project) {
@@ -415,7 +419,7 @@ export default function ProjectView() {
         <span>{meta.filename.toLowerCase()}</span>
         <span className="ml-auto flex items-center gap-1.5">
           {isStreamingActive ? (
-            <span className="flex items-center gap-1.5 text-violet-300">
+            <span className="flex items-center gap-1.5 text-brand-ink">
               <Spinner className="size-3.5" /> Writing…
             </span>
           ) : activeDoc ? (
@@ -432,8 +436,8 @@ export default function ProjectView() {
       ) : hasContent ? (
         <Markdown content={content} streaming={isStreamingActive} onRevise={canEdit ? setReviseHeading : undefined} />
       ) : (
-        <div className="rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl border border-[#4b3869] bg-[#292035] text-violet-200">
+        <div className="border-y border-line px-6 py-14 text-center">
+          <div className="mx-auto mb-4 flex justify-center text-brand">
             <FileText className="size-5" aria-hidden />
           </div>
           <h2 className="font-semibold">{status[activeType] === 'error' ? `${meta.label} generation failed` : `No ${meta.label} yet`}</h2>
@@ -520,7 +524,7 @@ export default function ProjectView() {
                     className={cx(
                       'flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-3 text-left text-sm',
                       focusRing,
-                      active ? 'border-[#4b3869] bg-[#292035] text-violet-200' : 'border-transparent text-zinc-300 hover:bg-white/5',
+                      active ? 'border-brand-line bg-brand-soft text-brand-ink' : 'border-transparent text-zinc-300 hover:bg-white/5',
                       !docs[type.id] && !status[type.id] && !active && 'text-zinc-500',
                     )}
                   >
@@ -533,7 +537,7 @@ export default function ProjectView() {
             </nav>
 
             <div className="mt-8 rounded-lg border border-[#302937] bg-[#1b1622] p-3">
-              <p className="flex items-center gap-2 text-xs text-violet-200">
+              <p className="flex items-center gap-2 text-xs text-brand-ink">
                 <Sparkles className="size-3.5 shrink-0" aria-hidden /> A starting point, not a final word.
               </p>
               <p className="mt-2 text-xs leading-5 text-zinc-400">Review generated content and verify highlighted details before you ship.</p>
@@ -546,7 +550,7 @@ export default function ProjectView() {
             <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
               <FileText className="size-3.5" aria-hidden />
               {meta.filename.toLowerCase()}
-              <Badge tone="violet" className="font-sans">Markdown</Badge>
+              <Badge tone="brand" className="font-sans">Markdown</Badge>
             </div>
             <div role="tablist" aria-label="Document view" className="flex rounded-lg border border-line-strong bg-[#0e0e10] p-1">
               {VIEWS.map((v) => {
@@ -562,7 +566,7 @@ export default function ProjectView() {
                     className={cx(
                       'flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs disabled:cursor-not-allowed disabled:opacity-40',
                       focusRing,
-                      selected ? 'bg-[#2a2633] text-violet-200' : 'text-zinc-400 hover:text-zinc-100',
+                      selected ? 'bg-brand-soft text-brand-ink' : 'text-zinc-400 hover:text-zinc-100',
                     )}
                   >
                     <v.icon className="size-3.5" aria-hidden /> {v.label}

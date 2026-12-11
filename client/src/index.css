@@ -12,8 +12,13 @@
   --color-line: #2a2a2e;
   --color-line-strong: #303034;
   --color-ink: #ededf0;
-  --color-brand: #7c5cff;
-  --color-brand-hover: #6a4beb;
+  /* Technical manual: graphite surfaces with one muted sage accent. */
+  --color-brand: #a9bf74;
+  --color-brand-hover: #98ae64;
+  --color-brand-ink: #c5d4a2;
+  --color-brand-soft: #191c14;
+  --color-brand-line: #353d27;
+  --color-on-brand: #11130d;
 }
 
 html {
@@ -25,7 +30,7 @@ body {
 }
 
 ::selection {
-  background: rgb(124 92 255 / 0.3);
+  background: rgb(169 191 116 / 0.25);
 }
 
 /* Blinking cursor shown at the end of streaming text. */

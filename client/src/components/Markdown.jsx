@@ -28,7 +28,7 @@ function CopyButton({ text, label = 'Copy' }) {
         setTimeout(() => setCopied(false), 1500);
       }}
       aria-label={`${label} code block`}
-      className="flex min-h-9 items-center gap-2 rounded px-3 text-xs text-zinc-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+      className="flex min-h-9 items-center gap-2 rounded px-3 text-xs text-zinc-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
       {copied ? 'Copied' : label}
@@ -43,7 +43,7 @@ function CodeBlock({ language, code }) {
         <span>{language || 'text'}</span>
         <CopyButton text={code} />
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-violet-200">
+      <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-brand-ink">
         <code>{code}</code>
       </pre>
     </div>
@@ -62,7 +62,7 @@ function SectionHeading({ node, children, source, onRevise, disabled }) {
         <button
           onClick={() => onRevise(heading)}
           disabled={disabled}
-          className="flex min-h-9 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-violet-300 transition-opacity hover:border-[#49375f] hover:bg-[#251b32] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:hidden lg:opacity-0 lg:group-hover:opacity-100"
+          className="flex min-h-9 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-brand-ink transition-opacity hover:border-brand-line hover:bg-brand-soft focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:hidden lg:opacity-0 lg:group-hover:opacity-100"
         >
           <Sparkles className="size-3.5" aria-hidden /> Revise section
         </button>
@@ -83,14 +83,14 @@ function Markdown({ content, onRevise, streaming = false }) {
     h4: ({ children }) => <h4 className="mb-2 mt-5 text-sm font-semibold text-zinc-200">{children}</h4>,
     p: ({ children }) => <p className="my-3 text-sm leading-7 text-zinc-300">{children}</p>,
     a: ({ href, children }) => (
-      <a href={href} target="_blank" rel="noreferrer" className="text-violet-300 underline decoration-violet-300/30 underline-offset-2 hover:decoration-violet-300">
+      <a href={href} target="_blank" rel="noreferrer" className="text-brand-ink underline decoration-brand-ink/30 underline-offset-2 hover:decoration-brand-ink">
         {children}
       </a>
     ),
     ul: ({ children }) => <ul className="my-3 list-disc space-y-1.5 pl-6 text-sm leading-7 text-zinc-300 marker:text-zinc-600">{children}</ul>,
     ol: ({ children }) => <ol className="my-3 list-decimal space-y-1.5 pl-6 text-sm leading-7 text-zinc-300 marker:text-zinc-500">{children}</ol>,
     li: ({ children }) => <li className="pl-1">{children}</li>,
-    blockquote: ({ children }) => <blockquote className="my-4 border-l-2 border-[#4b3869] pl-4 text-zinc-400">{children}</blockquote>,
+    blockquote: ({ children }) => <blockquote className="my-4 border-l-2 border-brand-line pl-4 text-zinc-400">{children}</blockquote>,
     hr: () => <hr className="my-8 border-line-strong" />,
     table: ({ children }) => (
       <div className="my-5 overflow-x-auto rounded-lg border border-line-strong">
@@ -118,7 +118,7 @@ function Markdown({ content, onRevise, streaming = false }) {
         return <span className={cx('rounded border px-2 py-0.5 font-mono text-xs', METHOD_TONES[text])}>{text}</span>;
       }
       return (
-        <code className="rounded border border-[#343038] bg-[#242027] px-1.5 py-0.5 font-mono text-xs text-violet-200">{children}</code>
+        <code className="rounded border border-line-strong bg-card px-1.5 py-0.5 font-mono text-xs text-brand-ink">{children}</code>
       );
     },
     pre: ({ children }) => {

@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { badRequest, notFound } from '../lib/errors.js';
+import { rateLimit } from '../lib/rateLimit.js';
+import { readText } from '../lib/validate.js';
 import { requireAuth } from '../middleware/auth.js';
 import { LIMITS, fetchRepoFiles, listRepoFiles } from '../services/github.js';
 import { DOC_TYPES } from '../services/prompts.js';
@@ -9,6 +11,8 @@ import { consumeGeneration, refundGeneration } from '../services/usage.js';
 
 const router = Router();
 router.use(requireAuth);
+
+const githubLimiter = rateLimit({ windowMs: 60 * 1000, max: 10, key: (req) => `user:${req.userId}` });
 
 const DETAIL_LEVELS = ['brief', 'standard', 'comprehensive'];
 const AUDIENCES = ['beginner', 'experienced'];
@@ -54,18 +58,24 @@ router.get('/', async (req, res) => {
 
 // Create a project from pasted code.
 router.post('/', async (req, res) => {
-  const name = String(req.body.name || '').trim();
+  const name = readText(req.body.name, { label: 'project name', max: 100, field: 'name' });
   const code = String(req.body.code || '');
   const language = String(req.body.language || 'javascript').toLowerCase();
-
-  if (!name) throw badRequest('Give your project a name.');
-  if (!code.trim()) throw badRequest('Paste some code first.');
+  if (!LANGUAGE_EXT[language]) throw badRequest('Choose a language from the list.', { field: 'language' });
+  if (!code.trim()) throw badRequest('Paste some code first.', { field: 'code' });
   const sizeBytes = Buffer.byteLength(code);
   if (sizeBytes > LIMITS.maxTotalBytes) {
     throw badRequest(`That's too much code (${Math.round(sizeBytes / 1024)} KB). The limit is ${LIMITS.maxTotalBytes / 1024} KB.`);
   }
 
-  const fileName = String(req.body.fileName || '').trim() || `main.${LANGUAGE_EXT[language] || 'txt'}`;
+  // Keep the file name to a plain relative path.
+  const fileName =
+    String(req.body.fileName || '')
+      .trim()
+      .replace(/\\/g, '/')
+      .replace(/^(\.\.?\/)+|^\/+/g, '')
+      .replace(/[^\w./-]/g, '_')
+      .slice(0, 200) || `main.${LANGUAGE_EXT[language]}`;
   const project = await prisma.project.create({
     data: {
       userId: req.userId,
@@ -80,7 +90,7 @@ router.post('/', async (req, res) => {
 });
 
 // Create a project from a public GitHub repo and a list of selected file paths.
-router.post('/github', async (req, res) => {
+router.post('/github', githubLimiter, async (req, res) => {
   const paths = Array.isArray(req.body.paths) ? [...new Set(req.body.paths.map(String))] : [];
   if (paths.length === 0) throw badRequest('Select at least one file.');
   if (paths.length > LIMITS.maxFiles) throw badRequest(`Select at most ${LIMITS.maxFiles} files.`);
@@ -99,7 +109,7 @@ router.post('/github', async (req, res) => {
   const project = await prisma.project.create({
     data: {
       userId: req.userId,
-      name: String(req.body.name || '').trim() || repo.repo,
+      name: readText(req.body.name, { label: 'project name', max: 100, field: 'name', required: false }) || repo.repo,
       sourceType: 'github',
       repoUrl: repo.repoUrl,
       language: repo.language?.toLowerCase() ?? null,

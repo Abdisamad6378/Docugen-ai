@@ -417,6 +417,10 @@ Open http://localhost:5173, create an account and generate your first docs.
 | `DIRECT_URL` | Yes | | Direct Postgres connection (port `5432`), used by `prisma migrate`. |
 | `ANTHROPIC_API_KEY` | Yes | | Anthropic API key. Never commit it. |
 | `CLAUDE_MODEL` | No | `claude-haiku-5-5` | Claude model used for every AI call. |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` | No | | Free AI providers. DocuGen tries every configured one in order and falls back automatically when one runs out of quota, errors or stalls. |
+| `GEMINI_MODELS` (and `GROQ_MODELS`, etc.) | No | built-in list | Comma-separated models to try for that provider; on Gemini's free tier each model has its own quota. |
+| `AI_ORDER` | No | `anthropic,gemini,groq,cerebras,mistral,openrouter` | Order in which providers are tried. |
+| `AI_API_KEY` / `AI_PRESET` / `AI_MODEL` | No | | Older single-key setup, still supported. |
 | `JWT_SECRET` | Yes | | Long random string used to sign login tokens. |
 | `CLIENT_URL` | In production | `http://localhost:5173` | Frontend origin(s) allowed by CORS, comma-separated. Trailing slashes are ignored. |
 | `GITHUB_TOKEN` | No | | Raises the GitHub API limit from 60 to 5,000 requests/hour. No scopes are needed for public repos. |

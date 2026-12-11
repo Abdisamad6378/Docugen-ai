@@ -13,6 +13,12 @@ model User {
   email              String    @unique
   name               String
   passwordHash       String
+  avatar             String? // small data: URL (resized in the browser, max ~200 KB)
+  tokenVersion       Int       @default(0) // bump to sign out every session
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
   generationsToday   Int       @default(0)
   generationsResetAt DateTime  @default(now())
   createdAt          DateTime  @default(now())

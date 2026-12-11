@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
-import { Loader2 } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2 } from 'lucide-react';
+import { errorTitle } from '../lib/api.js';
 
 export const cx = (...classes) => classes.filter(Boolean).join(' ');
 
-const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400';
+const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-brand text-white hover:bg-brand-hover shadow-[0_0_24px_-8px_rgba(124,92,255,0.7)]',
+  primary: 'bg-brand text-on-brand hover:bg-brand-hover',
   secondary: 'border border-line-strong bg-card text-zinc-100 hover:bg-[#232327]',
   ghost: 'text-zinc-300 hover:bg-white/5 hover:text-white',
   danger: 'border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20',
@@ -49,10 +50,10 @@ export function Logo({ className }) {
   return (
     <span className={cx('inline-flex items-center gap-2 font-semibold tracking-tight text-ink', className)}>
       <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#7C5CFF" />
-        <path d="M10 7h8l5 5v13H10z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M18 7v5h5" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M14 18l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff" />
+        <rect width="32" height="32" rx="8" fill="var(--color-brand)" />
+        <path d="M10 7h8l5 5v13H10z" fill="none" stroke="#11130d" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M18 7v5h5" fill="none" stroke="#11130d" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M13 17h7M13 21h5" stroke="#11130d" strokeWidth="2" strokeLinecap="round" />
       </svg>
       <span className="text-base">DocuGen</span>
     </span>
@@ -104,7 +105,7 @@ export function Select({ className, children, ...props }) {
 
 const BADGE_TONES = {
   neutral: 'border-[#38383e] bg-[#222226] text-zinc-300',
-  violet: 'border-[#4b3869] bg-[#292035] text-violet-200',
+  brand: 'border-brand-line bg-brand-soft text-brand-ink',
   green: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
   blue: 'border-blue-500/25 bg-blue-500/10 text-blue-300',
   amber: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
@@ -136,7 +137,7 @@ export function Segmented({ options, value, onChange, label, size = 'md' }) {
               'flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-xs transition-colors',
               size === 'md' ? 'min-h-9' : 'min-h-11',
               focusRing,
-              active ? 'bg-[#2a2633] text-violet-200' : 'text-zinc-400 hover:text-zinc-100',
+              active ? 'bg-brand-soft text-brand-ink' : 'text-zinc-400 hover:text-zinc-100',
             )}
           >
             {option.icon && <option.icon className="size-3.5" aria-hidden />}
@@ -150,9 +151,9 @@ export function Segmented({ options, value, onChange, label, size = 'md' }) {
 
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-16 text-center">
+    <div className="flex flex-col items-center border-y border-line px-6 py-16 text-center">
       {Icon && (
-        <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-[#4b3869] bg-[#292035] text-violet-200">
+        <div className="mb-4 text-brand">
           <Icon className="size-5" aria-hidden />
         </div>
       )}
@@ -163,12 +164,69 @@ export function EmptyState({ icon: Icon, title, children, action }) {
   );
 }
 
-export function ErrorText({ children }) {
+const ALERT_TONES = {
+  error: { icon: AlertCircle, bar: 'bg-red-400', icon_: 'text-red-400', bg: 'bg-red-500/[0.07]' },
+  warning: { icon: AlertTriangle, bar: 'bg-amber-400', icon_: 'text-amber-400', bg: 'bg-amber-500/[0.07]' },
+  success: { icon: CheckCircle2, bar: 'bg-emerald-400', icon_: 'text-emerald-400', bg: 'bg-emerald-500/[0.07]' },
+  info: { icon: Info, bar: 'bg-sky-400', icon_: 'text-sky-400', bg: 'bg-sky-500/[0.07]' },
+};
+
+/**
+ * A banner with a headline and an explanation, e.g. at the top of a form.
+ * Pass `error` (an ApiError or Error) to fill title, message and reference id from it.
+ */
+export function Alert({ tone = 'error', title, error, children, action, className }) {
+  if (!error && !title && !children) return null;
+  const t = ALERT_TONES[tone];
+  const Icon = t.icon;
+  const heading = title ?? (error ? errorTitle(error) : null);
+  const body = children ?? error?.message;
+  return (
+    <div role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'} className={cx('relative flex gap-3 overflow-hidden rounded-lg py-3 pl-4 pr-3', t.bg, className)}>
+      <span className={cx('absolute inset-y-0 left-0 w-[3px]', t.bar)} aria-hidden />
+      <Icon className={cx('mt-0.5 size-4 shrink-0', t.icon_)} aria-hidden />
+      <div className="min-w-0 flex-1 text-sm">
+        {heading && <p className="font-medium text-zinc-100">{heading}</p>}
+        {body && <p className={cx('leading-6 text-zinc-300', heading && 'mt-0.5')}>{body}</p>}
+        {error?.requestId && <p className="mt-1 font-mono text-[11px] text-zinc-500">Reference: {error.requestId}</p>}
+        {action && <div className="mt-2">{action}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** Inline message under a single field. Give the field aria-describedby={id}. */
+export function FieldError({ id, children }) {
   if (!children) return null;
   return (
-    <p role="alert" className="mt-2 text-xs text-red-300">
-      {children}
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-red-300">
+      <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+      <span>{children}</span>
     </p>
+  );
+}
+
+/** Kept for existing forms: an error banner from a plain message. */
+export function ErrorText({ children }) {
+  if (!children) return null;
+  return <Alert className="mt-3">{children}</Alert>;
+}
+
+export function Avatar({ user, size = 36, className }) {
+  const initials = (user?.name || '?')
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+  const style = { width: size, height: size, fontSize: Math.max(11, size * 0.36) };
+  if (user?.avatar) {
+    return <img src={user.avatar} alt="" style={style} className={cx('shrink-0 rounded-full object-cover', className)} />;
+  }
+  return (
+    <span style={style} className={cx('flex shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand-ink', className)} aria-hidden>
+      {initials}
+    </span>
   );
 }
 

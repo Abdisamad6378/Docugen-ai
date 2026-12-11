@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
-import { LogOut } from 'lucide-react';
+import { LayoutGrid, LogOut, Settings, User } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
-import { Logo, cx } from './ui.jsx';
+import { Avatar, Logo, cx } from './ui.jsx';
 
 export function UsageMeter({ usage, className }) {
   if (!usage) return null;
@@ -35,38 +35,55 @@ function UserMenu() {
   }, []);
 
   if (!user) return null;
-  const initials = user.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+  const item = 'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5 hover:text-zinc-100';
+  const go = (path) => {
+    setOpen(false);
+    navigate(path);
+  };
 
   return (
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex size-9 items-center justify-center rounded-full border border-[#4b3869] bg-[#292035] text-xs font-semibold text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+        className="flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         aria-label="Account menu"
+        aria-haspopup="menu"
         aria-expanded={open}
       >
-        {initials}
+        <Avatar user={user} size={36} />
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-40 w-60 rounded-lg border border-line-strong bg-card p-1 shadow-2xl shadow-black/50">
-          <div className="border-b border-line px-3 py-2.5">
-            <p className="truncate text-sm font-medium text-zinc-100">{user.name}</p>
-            <p className="truncate text-xs text-zinc-500">{user.email}</p>
+        <div role="menu" className="absolute right-0 top-11 z-40 w-64 rounded-lg border border-line-strong bg-card p-1">
+          <div className="flex items-center gap-3 border-b border-line px-3 py-3">
+            <Avatar user={user} size={36} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-zinc-100">{user.name}</p>
+              <p className="truncate text-xs text-zinc-500">{user.email}</p>
+            </div>
           </div>
-          <button
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-            className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-zinc-300 hover:bg-white/5"
-          >
-            <LogOut className="size-4" aria-hidden /> Log out
-          </button>
+          <div className="py-1">
+            <button role="menuitem" onClick={() => go('/dashboard')} className={item}>
+              <LayoutGrid className="size-4" aria-hidden /> Dashboard
+            </button>
+            <button role="menuitem" onClick={() => go('/settings#profile')} className={item}>
+              <User className="size-4" aria-hidden /> Your profile
+            </button>
+            <button role="menuitem" onClick={() => go('/settings')} className={item}>
+              <Settings className="size-4" aria-hidden /> Account settings
+            </button>
+          </div>
+          <div className="border-t border-line pt-1">
+            <button
+              role="menuitem"
+              onClick={() => {
+                logout();
+                navigate('/');
+              }}
+              className={item}
+            >
+              <LogOut className="size-4" aria-hidden /> Log out
+            </button>
+          </div>
         </div>
       )}
     </div>

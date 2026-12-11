@@ -48,6 +48,11 @@ export function AuthProvider({ children }) {
       usage,
       loading,
       refresh,
+      /** Replace the signed-in user after a profile change; pass token when the server issued a new one. */
+      updateUser: (nextUser, token) => {
+        if (token) tokenStore.set(token);
+        setUser(nextUser);
+      },
       login: (email, password) => authenticate('/auth/login', { email, password }),
       signup: (name, email, password) => authenticate('/auth/signup', { name, email, password }),
       logout: () => {

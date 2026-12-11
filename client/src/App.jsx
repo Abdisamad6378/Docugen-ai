@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './lib/auth.jsx';
-import { Button, Spinner } from './components/ui.jsx';
+import { Spinner } from './components/ui.jsx';
 import Landing from './pages/Landing.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import NewProject from './pages/NewProject.jsx';
 import ProjectView from './pages/ProjectView.jsx';
+import Settings from './pages/Settings.jsx';
+import { ErrorBoundary, ErrorPage } from './components/ErrorPage.jsx';
 
 function FullPageSpinner() {
   return (
@@ -37,19 +39,12 @@ function GuestOnly({ children }) {
 }
 
 function NotFound() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-center">
-      <p className="font-mono text-sm text-violet-300">404</p>
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <Button to="/" variant="primary">
-        Go home
-      </Button>
-    </div>
-  );
+  return <ErrorPage status={404} />;
 }
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<GuestOnly><AuthPage mode="login" /></GuestOnly>} />
@@ -57,7 +52,9 @@ export default function App() {
       <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
       <Route path="/new" element={<RequireAuth><NewProject /></RequireAuth>} />
       <Route path="/projects/:id" element={<RequireAuth><ProjectView /></RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </ErrorBoundary>
   );
 }

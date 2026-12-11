@@ -40,7 +40,7 @@ const FEATURES = [
 
 function HeroMockup() {
   return (
-    <div className="relative mx-auto mt-16 grid max-w-5xl overflow-hidden rounded-xl border border-line-strong bg-panel shadow-2xl shadow-violet-950/30 md:grid-cols-2">
+    <div className="relative mx-auto mt-16 grid max-w-5xl overflow-hidden border-y border-line-strong bg-panel md:grid-cols-2">
       <div className="border-b border-line md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5 font-mono text-xs text-zinc-400">
           <Code2 className="size-3.5" aria-hidden /> routes/invoices.js
@@ -72,7 +72,7 @@ function HeroMockup() {
           ].map(([method, path, desc, tone]) => (
             <div key={method} className="flex items-center gap-3 border-t border-line px-3 py-2.5 first:border-t-0">
               <Badge mono tone={tone}>{method}</Badge>
-              <code className="font-mono text-violet-200">{path}</code>
+              <code className="font-mono text-brand-ink">{path}</code>
               <span className="ml-auto text-zinc-400">{desc}</span>
             </div>
           ))}
@@ -82,8 +82,8 @@ function HeroMockup() {
           Authentication middleware not shown in source.
         </p>
       </div>
-      <div className="pointer-events-none absolute left-1/2 top-1/2 hidden size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#705397] bg-[#292035] text-violet-200 shadow-[0_0_30px_rgba(124,92,255,0.5)] md:flex">
-        <Sparkles className="size-4" aria-hidden />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 hidden size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-on-brand md:flex">
+        <ArrowRight className="size-4" aria-hidden />
       </div>
     </div>
   );
@@ -117,14 +117,13 @@ export default function Landing() {
       </header>
 
       <section className="relative px-5 pb-24 pt-20 md:px-7">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(124,92,255,0.18),transparent_60%)]" />
         <div className="relative mx-auto max-w-3xl text-center">
-          <Badge tone="violet" className="mb-6">
+          <Badge tone="brand" className="mb-6">
             <Sparkles className="size-3" aria-hidden /> AI documentation for developers
           </Badge>
           <h1 className="text-4xl font-semibold leading-[1.1] tracking-[-1.5px] md:text-6xl">
             Docs your code deserves,{' '}
-            <span className="bg-gradient-to-r from-[#b6a1ff] to-brand bg-clip-text text-transparent">in seconds.</span>
+            <span className="text-brand-ink">in seconds.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-zinc-400">
             Paste code or drop a GitHub link. DocuGen uses AI to write your README, API reference and setup guide, grounded in
@@ -142,41 +141,39 @@ export default function Landing() {
         <HeroMockup />
       </section>
 
-      <section id="how-it-works" className="scroll-mt-20 border-t border-line px-5 py-24 md:px-7">
+      <section id="how-it-works" className="scroll-mt-20 border-t border-line bg-surface px-5 py-24 md:px-7">
         <div className="mx-auto max-w-[1200px]">
           <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
-          <p className="mt-3 text-center text-zinc-400">Three steps from code to documentation.</p>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <p className="mt-3 text-center text-zinc-300">Three steps from code to documentation.</p>
+          <ol className="mt-14 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, i) => (
-              <div key={step.title} className="rounded-xl border border-line bg-panel p-6">
+              <li key={step.title} className="rounded-xl bg-card px-6 py-7 md:px-7">
                 <div className="flex items-center justify-between">
-                  <span className="flex size-10 items-center justify-center rounded-lg border border-[#4b3869] bg-[#292035] text-violet-200">
-                    <step.icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="font-mono text-3xl font-semibold text-[#2a2a2e]">0{i + 1}</span>
+                  <step.icon className="size-5 text-brand" aria-hidden />
+                  <span className="font-mono text-3xl font-semibold text-zinc-600">0{i + 1}</span>
                 </div>
                 <h3 className="mt-5 font-semibold text-zinc-100">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">{step.text}</p>
-              </div>
+                <p className="mt-2 text-sm leading-6 text-zinc-300">{step.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       <section id="features" className="scroll-mt-20 border-t border-line px-5 py-24 md:px-7">
         <div className="mx-auto max-w-[1200px]">
           <h2 className="text-center text-3xl font-semibold tracking-tight">Everything your project needs</h2>
-          <p className="mt-3 text-center text-zinc-400">Four kinds of documentation, generated from the code you already wrote.</p>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="mt-3 text-center text-zinc-300">Four kinds of documentation, generated from the code you already wrote.</p>
+          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature) => (
-              <div key={feature.title} className="rounded-xl border border-line bg-panel p-6 transition-colors hover:border-[#4b3869]">
-                <feature.icon className="size-5 text-violet-300" aria-hidden />
+              <li key={feature.title} className="group rounded-xl bg-panel p-7 transition-colors hover:bg-card">
+                <feature.icon className="size-5 text-brand" aria-hidden />
                 <h3 className="mt-4 font-semibold text-zinc-100">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">{feature.text}</p>
-              </div>
+                <p className="mt-2 text-sm leading-6 text-zinc-300">{feature.text}</p>
+              </li>
             ))}
-          </div>
-          <div className="mt-16 rounded-xl border border-[#4b3869] bg-[radial-gradient(ellipse_at_center,rgba(124,92,255,0.15),transparent_70%)] px-6 py-12 text-center">
+          </ul>
+          <div className="mt-20 border-t border-line pt-14 text-center">
             <h2 className="text-2xl font-semibold tracking-tight">Stop putting off your docs.</h2>
             <p className="mt-2 text-zinc-400">Your next README is one click away.</p>
             <Button to={user ? '/new' : '/signup'} variant="primary" size="lg" className="mt-6">
