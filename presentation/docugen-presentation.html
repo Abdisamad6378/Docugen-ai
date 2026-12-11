@@ -159,6 +159,11 @@ section.live { justify-content: flex-end; }
 #how .step h3 { margin-top: 20px; }
 .site-qr p { font-size: 22px; margin-top: 10px; }
 
+/* Slide 2: the presenter's own story */
+.story { margin: 56px 0 0; padding-left: 36px; border-left: 4px solid var(--sage); max-width: 1500px; }
+.story p { margin: 0; font-size: 34px; line-height: 1.45; font-style: italic; }
+.story cite { display: block; margin-top: 18px; font-family: var(--mono); font-style: normal; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+
 /* Viewer: slides sit side by side on a track you swipe */
 html,body{margin:0;height:100%;background:#050604;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
@@ -212,16 +217,20 @@ table{border-collapse:collapse} .stack-table td{padding:20px 24px;border-top:1px
 <section id="problem" class="light withfoot" data-transition="fade">
 <p class="eyebrow rise">The problem</p>
 <h2 class="statement rise" style="--i:1">Documentation is the task every team puts off, until someone new needs it.</h2>
+<blockquote class="story rise" style="--i:2">
+<p>“When I was learning to code, I would clone projects from GitHub and get stuck before writing a single line: no README, or setup steps that no longer worked. I spent more time figuring out how to run the code than learning from it.”</p>
+<cite>Abdisamad, creator of DocuGen</cite>
+</blockquote>
 <div class="trio">
-<div class="trio-item rise" style="--i:2">
+<div class="trio-item rise" style="--i:5">
 <h3>It goes stale</h3>
 <p class="soft">Code changes every week. The README still describes how things worked months ago.</p>
 </div>
-<div class="trio-item rise" style="--i:3">
+<div class="trio-item rise" style="--i:5">
 <h3>It’s slow to write</h3>
 <p class="soft">Hours go into explaining endpoints and setup steps instead of building features.</p>
 </div>
-<div class="trio-item rise" style="--i:4">
+<div class="trio-item rise" style="--i:5">
 <h3>Newcomers pay for it</h3>
 <p class="soft">Onboarding stalls when the setup steps only live in one person’s head.</p>
 </div>
@@ -413,7 +422,7 @@ table{border-collapse:collapse} .stack-table td{padding:20px 24px;border-top:1px
 <script>
 const track=document.getElementById('track'),stage=document.getElementById('stage');
 const slides=[...track.children],notesEl=document.getElementById('notes'),dotsEl=document.getElementById('dots');
-const notes=["DocuGen turns source code into documentation. You give it code, either pasted in or from a public GitHub repository, and it writes the documents a project needs, grounded in what the code actually does.", "Everyone agrees documentation matters, and almost nobody has time to write or update it. The cost shows up later, when a new teammate or a user tries to set the project up.", "The whole flow takes a few minutes. Documents stream in live as Claude writes them, so you can start reading straight away. Invite the audience to scan the code and follow along on their phones.", "Each document is generated from the selected source files. If the AI can\u2019t confirm something from the code, it flags it for a human to check rather than guessing.", "The browser only ever talks to our API. The API holds the secrets: the database connection, the Anthropic key and the optional GitHub token. Generation is streamed to the browser as server-sent events, so text appears as Claude writes it.", "Prompt caching matters here: the source code is identical across every document type for a project, so it is cached, and generating a second document reads it at a fraction of the cost.", "We audited the app before launch and fixed the gaps: brute-force protection, revocable sessions, timing-safe login, stronger password rules, security headers and input limits. All of it was tested end to end against the live deployment.", "Error messages follow the pattern big sites use: a short headline, a plain explanation, the message right under the field that needs fixing, and a reference ID when something fails on our side so support can find it in the logs.", "The client, the API and the database are all deployed and tested end to end in production.", "AI generation with Claude is already live. The first two steps are maintenance. The third is a proposal for discussion: which of these matters most to our users?", "Invite the audience to scan now: the code opens a WhatsApp chat with a message ready to send. Leave this slide up during questions."];
+const notes=["DocuGen turns source code into documentation. You give it code, either pasted in or from a public GitHub repository, and it writes the documents a project needs, grounded in what the code actually does.", "Open with the story: this happened to me while I was learning, and it is why I built DocuGen. Then widen it out. Everyone agrees documentation matters, and almost nobody has time to write or update it. The cost shows up later, when a new teammate or a user tries to set the project up.", "The whole flow takes a few minutes. Documents stream in live as Claude writes them, so you can start reading straight away. Invite the audience to scan the code and follow along on their phones.", "Each document is generated from the selected source files. If the AI can\u2019t confirm something from the code, it flags it for a human to check rather than guessing.", "The browser only ever talks to our API. The API holds the secrets: the database connection, the Anthropic key and the optional GitHub token. Generation is streamed to the browser as server-sent events, so text appears as Claude writes it.", "Prompt caching matters here: the source code is identical across every document type for a project, so it is cached, and generating a second document reads it at a fraction of the cost.", "We audited the app before launch and fixed the gaps: brute-force protection, revocable sessions, timing-safe login, stronger password rules, security headers and input limits. All of it was tested end to end against the live deployment.", "Error messages follow the pattern big sites use: a short headline, a plain explanation, the message right under the field that needs fixing, and a reference ID when something fails on our side so support can find it in the logs.", "The client, the API and the database are all deployed and tested end to end in production.", "AI generation with Claude is already live. The first two steps are maintenance. The third is a proposal for discussion: which of these matters most to our users?", "Invite the audience to scan now: the code opens a WhatsApp chat with a message ready to send. Leave this slide up during questions."];
 let i=Math.max(0,Math.min(slides.length-1,(parseInt(new URLSearchParams(location.search).get('slide'))||1)-1));
 let scale=1;
 slides.forEach((s,n)=>s.querySelectorAll('.pg').forEach(p=>p.dataset.n=n+1));
