@@ -98,7 +98,7 @@ Use this for a single file or a snippet.
 1. Make sure the **Paste code** tab is selected.
 2. Pick the **language** from the drop-down above the editor (JavaScript, TypeScript, Python, Java, Go, Ruby, PHP, C#, Rust, Kotlin, Swift, SQL or Shell). This sets syntax highlighting and helps the AI.
 3. Replace the example code in the editor with your own. The editor works like a normal code editor: paste, type, undo and so on.
-4. The size of your code is shown above the editor. The limit is **150 KB**.
+4. The size of your code is shown above the editor. The limit is **230 KB**.
 
 > The editor starts with a small example (a to-do list API). If you just want to see how DocuGen works, give the project a name and generate docs for the example.
 
@@ -122,7 +122,7 @@ DocuGen reads the repository and shows a list of files:
   - *not source code*: images, fonts, data files and so on
   - *file too large*: single files over 50 KB
 
-At the bottom of the list, a bar shows how many files you've chosen and their total size. You can choose up to **40 files** and **150 KB** in total. If you go over, the count or size turns red and you'll need to untick some files.
+At the bottom of the list, a bar shows how many files you've chosen and their total size. You can choose up to **80 files** and **230 KB** in total. If you go over, the count or size turns red and you'll need to untick some files.
 
 If you leave the project name empty, the repository's name is used.
 
@@ -388,9 +388,9 @@ On the New project page, the **Generate documentation** button is disabled if yo
 | *Private repositories are not supported yet.* | The repo is private | Make it public, or paste the important files instead |
 | *Enter a GitHub URL like https://github.com/owner/repo* | The address isn't in a recognized format | Use the full GitHub address or `owner/repo` |
 | *GitHub rate limit reached. Try again in a few minutes.* | GitHub is limiting requests | Wait a few minutes and try again |
-| *The selection is too large…* / file count in red | Over 150 KB or 40 files | Untick some files: tests, large data files or less important folders |
+| *The selection is too large…* / file count in red | Over 230 KB or 80 files | Untick some files: tests, large data files or less important folders |
 | *This repo is very large; GitHub only returned part of its file list.* | Some files may be missing from the list | Paste the files you need instead, or accept the partial list |
-| *That's too much code…* | Pasted code is over 150 KB | Paste only the most important parts |
+| *That's too much code…* | Pasted code is over 230 KB | Paste only the most important parts |
 | *You've used all … generations for today.* | Daily allowance used up | Wait until midnight UTC. Editing and exporting still work |
 | *The AI service is busy right now. Please try again in a minute.* | The AI provider is temporarily overloaded | Wait a minute, then click **Try again** |
 | *The AI service rejected this request. The code may be too large; try fewer files.* | The request was too big for the AI | Create a new project with fewer files |

@@ -116,7 +116,7 @@ Importing a repo happens in two steps, so the user can see and adjust what will 
    3. Everything else
    4. Tests
 
-   Within each rank, shallower paths come first. Files are then selected in that order until either 40 files or 150 KB total is reached.
+   Within each rank, shallower paths come first. Files are then selected in that order until either 80 files or 230 KB total is reached.
 6. The client shows the eligible files with checkboxes (pre-ticked according to the default selection), a running size total, and the list of what was skipped and why.
 
 **Step 2: create** (`POST /api/projects/github`)
@@ -417,10 +417,6 @@ Open http://localhost:5173, create an account and generate your first docs.
 | `DIRECT_URL` | Yes | | Direct Postgres connection (port `5432`), used by `prisma migrate`. |
 | `ANTHROPIC_API_KEY` | Yes | | Anthropic API key. Never commit it. |
 | `CLAUDE_MODEL` | No | `claude-haiku-5-5` | Claude model used for every AI call. |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` | No | | Free AI providers. DocuGen tries every configured one in order and falls back automatically when one runs out of quota, errors or stalls. |
-| `GEMINI_MODELS` (and `GROQ_MODELS`, etc.) | No | built-in list | Comma-separated models to try for that provider; on Gemini's free tier each model has its own quota. |
-| `AI_ORDER` | No | `anthropic,gemini,groq,cerebras,mistral,openrouter` | Order in which providers are tried. |
-| `AI_API_KEY` / `AI_PRESET` / `AI_MODEL` | No | | Older single-key setup, still supported. |
 | `JWT_SECRET` | Yes | | Long random string used to sign login tokens. |
 | `CLIENT_URL` | In production | `http://localhost:5173` | Frontend origin(s) allowed by CORS, comma-separated. Trailing slashes are ignored. |
 | `GITHUB_TOKEN` | No | | Raises the GitHub API limit from 60 to 5,000 requests/hour. No scopes are needed for public repos. |
@@ -519,7 +515,7 @@ Errors: `400` invalid input, `409` email already registered.
 }
 ```
 
-`fileName` is optional (defaults to `main.<ext>` for the language). `detailLevel` and `audience` are optional. Code is limited to 150 KB.
+`fileName` is optional (defaults to `main.<ext>` for the language). `detailLevel` and `audience` are optional. Code is limited to 230 KB.
 `201` → `{ "project": { ... } }`
 
 #### `POST /github/preview`
@@ -626,8 +622,8 @@ DocuGen is deployed as **two Vercel projects** from the same repository.
 
 | Limit | Value | Where it's set |
 |---|---|---|
-| Files per GitHub import | 40 | `server/src/services/github.js` (`LIMITS`) |
-| Total code per project | 150 KB | `LIMITS.maxTotalBytes` |
+| Files per GitHub import | 80 | `server/src/services/github.js` (`LIMITS`) |
+| Total code per project | 230 KB | `LIMITS.maxTotalBytes` |
 | Single GitHub file | 50 KB | `LIMITS.maxFileBytes` |
 | Saved document size | 200 KB | `server/src/routes/documents.js` |
 | Revise instruction | 1,000 characters | `server/src/routes/documents.js` |

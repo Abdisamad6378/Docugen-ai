@@ -35,7 +35,7 @@ export const LANGUAGES = [
   { id: 'shell', label: 'Shell' },
 ];
 
-export const LIMITS = { maxFiles: 40, maxTotalBytes: 150 * 1024 };
+export const LIMITS = { maxFiles: 80, maxTotalBytes: 230 * 1024 };
 
 export const formatKB = (bytes) => `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
 

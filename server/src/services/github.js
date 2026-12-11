@@ -1,8 +1,9 @@
 import { HttpError, badRequest, notFound } from '../lib/errors.js';
 
 export const LIMITS = {
-  maxFiles: 40,
-  maxTotalBytes: 150 * 1024,
+  maxFiles: 80,
+  // Keeps a full prompt under ~100k tokens, where Claude Haiku's per-token price is lowest.
+  maxTotalBytes: 230 * 1024,
   maxFileBytes: 50 * 1024,
 };
 
