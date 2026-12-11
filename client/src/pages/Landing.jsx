@@ -96,12 +96,6 @@ const CONTACTS = [
     qr: '/whatsapp-qr.svg',
     href: `https://wa.me/254793580640?text=${encodeURIComponent('Hi Abdisamad, I saw DocuGen and would like to talk.')}`,
   },
-  {
-    label: 'Email',
-    detail: 'abdisamadhussein@gmail.com',
-    qr: '/email-qr.svg',
-    href: `mailto:abdisamadhussein@gmail.com?subject=${encodeURIComponent('DocuGen enquiry')}`,
-  },
 ];
 
 export default function Landing() {
@@ -202,7 +196,7 @@ export default function Landing() {
         <div className="mx-auto mb-8 flex max-w-[1200px] flex-col items-center gap-6 rounded-xl bg-card p-6 md:flex-row md:p-8">
           <div className="text-center md:mr-auto md:text-left">
             <h2 className="text-lg font-semibold text-zinc-100">Want DocuGen for your team?</h2>
-            <p className="mt-1 text-sm text-zinc-400">Scan a code or tap a link to reach me on WhatsApp or by email.</p>
+            <p className="mt-1 text-sm text-zinc-400">Scan the code or tap it to chat with me on WhatsApp.</p>
           </div>
           <div className="flex gap-4">
             {CONTACTS.map((c) => (
@@ -217,7 +211,9 @@ export default function Landing() {
           </div>
         </div>
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
-          <Logo className="opacity-80" />
+          <Link to="/" aria-label="DocuGen home" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <Logo className="opacity-80" />
+          </Link>
           <span className="flex items-center gap-1.5">
             <Sparkles className="size-3.5" aria-hidden /> Built with Claude
           </span>

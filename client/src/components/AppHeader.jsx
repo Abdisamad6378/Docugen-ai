@@ -96,7 +96,7 @@ export default function AppHeader() {
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:px-7">
         <div className="flex items-center gap-8">
-          <Link to="/dashboard" aria-label="DocuGen dashboard">
+          <Link to="/" aria-label="DocuGen home">
             <Logo />
           </Link>
           <nav className="hidden sm:block">
