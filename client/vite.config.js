@@ -97,12 +97,40 @@ function olderBrowserCss() {
   };
 }
 
+// plugin-legacy's modern-browser check imports a `data:` URL (an import.meta.resolve test).
+const DATA_URL_IMPORT = /import\s*'data:text\/javascript,[^']*';/g;
+
+/**
+ * The site's Content-Security-Policy (vercel.json) does not allow `data:` scripts, so drop
+ * plugin-legacy's `data:` import from the modern chunks and the inline detection script.
+ * The rest of the check (import.meta, dynamic import, async generators) still sends any
+ * browser below MODERN_TARGETS to the legacy bundle. The inline scripts that remain are
+ * allowed in vercel.json by their sha256 hashes: rebuild and update those if they change.
+ */
+function cspSafeLegacy() {
+  return {
+    name: 'csp-safe-legacy',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type === 'chunk' && !file.fileName.includes('-legacy')) {
+          file.code = file.code.replace(DATA_URL_IMPORT, '');
+        } else if (file.type === 'asset' && file.fileName.endsWith('.html')) {
+          file.source = String(file.source).replace(DATA_URL_IMPORT, '');
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     legacy({ targets: LEGACY_TARGETS, modernTargets: MODERN_TARGETS, modernPolyfills: true }),
     olderBrowserCss(),
+    cspSafeLegacy(),
   ],
   server: {
     // In development, forward /api calls to the Express server.
