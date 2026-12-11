@@ -8,6 +8,10 @@
       name="description"
       content="Generate, edit, preview, and download AI-written READMEs, API references, setup guides, and architecture docs from code or public GitHub repos."
     />
+    <script>
+      // Older browsers (Chrome < 88, Safari < 14) lack :where(); the CSS has fallback rules for them under this class.
+      try { document.querySelector(':where(html)'); } catch (e) { document.documentElement.className += ' no-where'; }
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

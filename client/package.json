@@ -22,9 +22,15 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@csstools/postcss-cascade-layers": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-legacy": "^8.2.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "es-check": "^9.9.1",
+    "postcss": "^8.5.35",
+    "postcss-preset-env": "^11.6.3",
     "tailwindcss": "^4.3.5",
+    "terser": "^5.51.4",
     "vite": "^8.4.1"
   }
 }
