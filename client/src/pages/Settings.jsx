@@ -465,8 +465,8 @@ export default function Settings() {
             <p className="truncate text-sm text-zinc-400">{user.email}</p>
           </div>
         </div>
-        <div className="mt-8 grid gap-10 md:grid-cols-[10rem_1fr]">
-          <nav aria-label="Settings sections" className="md:sticky md:top-8 md:self-start">
+        <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-[10rem_minmax(0,1fr)]">
+          <nav aria-label="Settings sections" className="min-w-0 md:sticky md:top-8 md:self-start">
             <ul className="flex gap-1 overflow-x-auto text-sm md:flex-col">
               {SECTIONS.map((s) => (
                 <li key={s.id}>

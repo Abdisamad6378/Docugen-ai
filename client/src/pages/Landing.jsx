@@ -40,7 +40,7 @@ const FEATURES = [
 
 function HeroMockup() {
   return (
-    <div className="relative mx-auto mt-16 grid max-w-5xl overflow-hidden border-y border-line-strong bg-panel md:grid-cols-2">
+    <div className="relative mx-auto mt-16 grid max-w-5xl grid-cols-1 overflow-hidden border-y border-line-strong bg-panel md:grid-cols-2">
       <div className="border-b border-line md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5 font-mono text-xs text-zinc-400">
           <Code2 className="size-3.5" aria-hidden /> routes/invoices.js
@@ -48,7 +48,7 @@ function HeroMockup() {
         <pre className="overflow-hidden p-4 font-mono text-[11px] leading-5 text-zinc-400">
           {SAMPLE_CODE.split('\n').map((line, i) => (
             <div key={i} className="flex gap-4">
-              <span className="w-4 select-none text-right text-zinc-700">{i + 1}</span>
+              <span className="w-4 shrink-0 select-none text-right text-zinc-700">{i + 1}</span>
               <span className={line.trim().startsWith('//') ? 'text-zinc-600' : ''}>{line || ' '}</span>
             </div>
           ))}
