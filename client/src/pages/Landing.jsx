@@ -94,7 +94,7 @@ const CONTACTS = [
     label: 'WhatsApp',
     detail: '0793 580 640',
     qr: '/whatsapp-qr.svg',
-    href: `https://wa.me/254793580640?text=${encodeURIComponent('Hi Abdisamad, I saw DocuGen and would like to talk.')}`,
+    href: `https://wa.me/254793580640?text=${encodeURIComponent('Hello Abdisamad, I would like to learn more about DocuGen for my team. When would be a convenient time to talk?')}`,
   },
 ];
 
@@ -195,8 +195,8 @@ export default function Landing() {
       <footer className="border-t border-line px-5 py-10 md:px-7">
         <div className="mx-auto mb-8 flex max-w-[1200px] flex-col items-center gap-6 rounded-xl bg-card p-6 md:flex-row md:p-8">
           <div className="text-center md:mr-auto md:text-left">
-            <h2 className="text-lg font-semibold text-zinc-100">Want DocuGen for your team?</h2>
-            <p className="mt-1 text-sm text-zinc-400">Scan the code or tap it to chat with me on WhatsApp.</p>
+            <h2 className="text-lg font-semibold text-zinc-100">Bring DocuGen to your team</h2>
+            <p className="mt-1 text-sm text-zinc-400">Scan the code or tap it to start a conversation on WhatsApp. I’ll respond to discuss your documentation needs.</p>
           </div>
           <div className="flex gap-4">
             {CONTACTS.map((c) => (
