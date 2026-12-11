@@ -1,0 +1,2 @@
+# Keep local secrets out of CLI deployments (production env vars are set in Vercel).
+.env*
