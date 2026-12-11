@@ -89,6 +89,21 @@ function HeroMockup() {
   );
 }
 
+const CONTACTS = [
+  {
+    label: 'WhatsApp',
+    detail: '0793 580 640',
+    qr: '/whatsapp-qr.svg',
+    href: `https://wa.me/254793580640?text=${encodeURIComponent('Hi Abdisamad, I saw DocuGen and would like to talk.')}`,
+  },
+  {
+    label: 'Email',
+    detail: 'abdisamadhussein@gmail.com',
+    qr: '/email-qr.svg',
+    href: `mailto:abdisamadhussein@gmail.com?subject=${encodeURIComponent('DocuGen enquiry')}`,
+  },
+];
+
 export default function Landing() {
   const { user } = useAuth();
 
@@ -184,16 +199,21 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-line px-5 py-10 md:px-7">
-        <div className="mx-auto mb-8 flex max-w-[1200px] flex-col items-center gap-6 rounded-xl bg-card p-6 sm:flex-row sm:p-8">
-          <a href="https://mctaba.com" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg bg-white p-2">
-            <img src="/contact-qr.svg" alt="QR code linking to mctaba.com" width="120" height="120" className="size-[120px]" />
-          </a>
-          <div className="text-center sm:text-left">
+        <div className="mx-auto mb-8 flex max-w-[1200px] flex-col items-center gap-6 rounded-xl bg-card p-6 md:flex-row md:p-8">
+          <div className="text-center md:mr-auto md:text-left">
             <h2 className="text-lg font-semibold text-zinc-100">Want DocuGen for your team?</h2>
-            <p className="mt-1 text-sm text-zinc-400">Scan the code or visit us to talk about your projects.</p>
-            <a href="https://mctaba.com" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-medium text-brand hover:text-brand-ink">
-              mctaba.com →
-            </a>
+            <p className="mt-1 text-sm text-zinc-400">Scan a code or tap a link to reach me on WhatsApp or by email.</p>
+          </div>
+          <div className="flex gap-4">
+            {CONTACTS.map((c) => (
+              <a key={c.label} href={c.href} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
+                <span className="rounded-lg bg-white p-2">
+                  <img src={c.qr} alt={`QR code: ${c.label}`} width="112" height="112" className="size-[112px]" />
+                </span>
+                <span className="text-xs font-medium text-brand group-hover:text-brand-ink">{c.label}</span>
+                <span className="text-[11px] text-zinc-500">{c.detail}</span>
+              </a>
+            ))}
           </div>
         </div>
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
