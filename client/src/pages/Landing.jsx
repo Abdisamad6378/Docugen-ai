@@ -183,7 +183,19 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t border-line px-5 py-8 md:px-7">
+      <footer className="border-t border-line px-5 py-10 md:px-7">
+        <div className="mx-auto mb-8 flex max-w-[1200px] flex-col items-center gap-6 rounded-xl bg-card p-6 sm:flex-row sm:p-8">
+          <a href="https://mctaba.com" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg bg-white p-2">
+            <img src="/contact-qr.svg" alt="QR code linking to mctaba.com" width="120" height="120" className="size-[120px]" />
+          </a>
+          <div className="text-center sm:text-left">
+            <h2 className="text-lg font-semibold text-zinc-100">Want DocuGen for your team?</h2>
+            <p className="mt-1 text-sm text-zinc-400">Scan the code or visit us to talk about your projects.</p>
+            <a href="https://mctaba.com" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-medium text-brand hover:text-brand-ink">
+              mctaba.com →
+            </a>
+          </div>
+        </div>
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
           <Logo className="opacity-80" />
           <span className="flex items-center gap-1.5">
